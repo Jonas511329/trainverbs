@@ -53,12 +53,26 @@ tr:last-child td{border-bottom:0}
 td:last-child{text-align:right}
 td b{font-family:Rubik,sans-serif;font-size:19px}
 footer{color:var(--mut);font-size:14px;padding-top:0}
-nav.top{background:var(--red);color:#fff;padding:10px max(5vw,16px) 0}
-nav.top .wrap{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;border-bottom:1px solid rgba(255,255,255,.25)}
-nav.top b{font:800 18px Rubik,sans-serif;margin-right:12px}
-nav.top a{color:#fff;text-decoration:none;font-weight:600;padding:12px 10px;min-height:44px;border-bottom:4px solid transparent}
-nav.top a[aria-current=page]{border-bottom-color:var(--yel)}
-nav.top a:focus-visible{outline:3px solid var(--yel)}
+nav.top{position:sticky;top:0;z-index:40;background:var(--red);color:#fff;padding:8px max(5vw,16px)}
+nav.top .navrow{display:flex;gap:10px;align-items:center;min-height:48px;max-width:1240px;margin:0 auto}
+nav.top .cbtn{white-space:nowrap}
+@media(max-width:560px){nav.top .cur{display:none}nav.top .cbtn{padding:0 10px;font-size:14px;min-height:36px}nav.top{padding:6px 12px}}
+nav.top b{font:800 18px Rubik,sans-serif}
+nav.top .cur{font-weight:600;opacity:.85}
+.hamb{width:48px;height:48px;flex:none;display:grid;place-content:center;gap:5px;border:0;border-radius:12px;background:transparent;cursor:pointer;padding:0}
+.hamb span{display:block;width:26px;height:3px;border-radius:2px;background:#fff}
+.hamb:hover{background:rgba(255,255,255,.15)}
+.hamb:focus-visible{outline:3px solid var(--yel)}
+@media(prefers-reduced-motion:no-preference){.hamb span{transition:transform .2s,opacity .2s}}
+.hamb[aria-expanded=true] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.hamb[aria-expanded=true] span:nth-child(2){opacity:0}
+.hamb[aria-expanded=true] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+.menu{position:absolute;top:100%;left:max(5vw,16px);display:flex;flex-direction:column;min-width:min(280px,calc(100vw - 32px));background:var(--red);border-radius:0 0 16px 16px;padding:6px 0 10px;box-shadow:0 16px 32px rgba(40,0,6,.35)}
+.menu[hidden]{display:none}
+.menu a{color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;min-height:44px;border-left:5px solid transparent}
+.menu a:hover{background:rgba(255,255,255,.12)}
+.menu a[aria-current=page]{border-left-color:var(--yel);background:rgba(0,0,0,.12)}
+.menu a:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 .sf{flex-direction:column;align-items:flex-start}
 textarea{width:100%;font:18px/1.45 Inter,sans-serif;padding:14px 18px;border-radius:14px;border:0;background:#fff;color:#1c0d10;resize:vertical;min-height:110px}
 textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
@@ -141,13 +155,15 @@ select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .cdlg form{display:block}
 .cdlg input{border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .cdlg .go{background:var(--red);color:#fff}
-.welcome{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
-.glad{position:relative;width:clamp(100px,13vw,165px);aspect-ratio:1;overflow:hidden;border-radius:50%;order:-1;border:4px solid var(--yel);background:#fff;box-shadow:0 18px 40px rgba(40,0,6,.35);margin-bottom:10px}
+.intro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(28,13,16,.55);cursor:pointer}
+.intro[hidden]{display:none}
+.intro.out{opacity:0}
+@media(prefers-reduced-motion:no-preference){.intro{transition:opacity .6s ease}.intro .glad{animation:dogin .5s cubic-bezier(.2,1.4,.4,1)}}
+.glad{position:relative;width:min(320px,70vw);aspect-ratio:1;overflow:hidden;border-radius:50%;border:6px solid var(--yel);background:#fff;box-shadow:0 18px 40px rgba(40,0,6,.45)}
 .glad img{position:absolute;inset:8%;width:84%;height:84%;display:block}
 .glad .g2{opacity:0}
 .glad.swap .g2{opacity:1}
 @media(prefers-reduced-motion:no-preference){.glad .g2{transition:opacity .8s ease}}
-@media(max-width:760px){.welcome{grid-template-columns:minmax(0,1fr)}.glad{width:min(130px,35vw);justify-self:center;order:0}}
 .dog{position:fixed;right:max(16px,3vw);bottom:max(16px,3vw);z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:14px;cursor:pointer;max-width:calc(100vw - 32px)}
 .dog[hidden]{display:none}
 .dog img{width:clamp(130px,22vw,210px);height:auto;border-radius:50%;border:6px solid var(--yel);background:#fff;box-shadow:0 14px 34px rgba(40,0,6,.35)}
@@ -159,30 +175,36 @@ select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<nav class="top"><div class="wrap">
- <b>TrainVerbs</b>
+<nav class="top"><div class="navrow">
+ <button type="button" class="hamb" id="hamb" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+ <b>TrainVerbs</b><span class="cur" id="cur"></span>
+ <button type="button" class="cbtn" id="cbtn" data-connect hidden>Connect Claude</button>
+</div>
+<div class="menu" id="menu" hidden>
  <a href="#conjugate" id="n-conjugate">Conjugate verb</a>
  <a href="#translate-sentence" id="n-translate-sentence">Translate sentence</a>
  <a href="#training" id="n-training">Training</a>
  <a href="#regular-verbs" id="n-regular-verbs">Regular verbs</a>
  <a href="#irregular-verbs" id="n-irregular-verbs">Irregular verbs</a>
  <a href="#explain" id="n-explain">Explain</a>
- <button type="button" class="cbtn" id="cbtn" data-connect hidden>Connect Claude</button>
 </div></nav>
+
+<div class="intro" id="intro" hidden>
+ <div class="glad" id="glad">
+  <img src="glad-small.jpg" width="560" height="560" alt="Tusse the dog saying: ¡Hola! Me llamo Tusse">
+  <img class="g2" src="glad2-small.jpg" width="560" height="560" alt="Tusse the dog saying: ¡Quiero ayudarte a aprender español! I want to teach you Spanish!" aria-hidden="true">
+ </div>
+</div>
 
 <div id="conjugate" class="view">
 <header class="band">
- <div class="wrap welcome">
+ <div class="wrap">
   <div>
   <h1>Conjugate verb<span>Spanish verb conjugator</span></h1>
   <p class="lead">Type a verb in English or Swedish. You get the Spanish verb and its forms in the present, preterite, imperfect and future tenses.</p>
   <form id="tf"><input id="verb" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. to eat, springa, write" aria-label="Verb in English or Swedish">
   <button class="go" id="tbtn">Translate and conjugate</button></form>
   <div class="chips" id="chips"><span>Try:</span></div>
-  </div>
-  <div class="glad" id="glad">
-   <img src="glad-small.jpg" width="560" height="560" alt="Tusse the dog saying: ¡Hola! Me llamo Tusse">
-   <img class="g2" src="glad2-small.jpg" width="560" height="560" alt="Tusse the dog saying: ¡Quiero ayudarte a aprender español! I want to teach you Spanish!" aria-hidden="true">
   </div>
  </div>
 </header>
@@ -737,8 +759,12 @@ $('gq').addEventListener('click',e=>{
 function save(){window.claude?.hot?.snapshot?.(()=>({T,verb:$('gverb').value}))}
 {const h=window.claude?.hot,boot=d=>{if(d?.verb)$('gverb').value=d.verb;if(d?.T?.qs){T=d.T;renderQ()}};h?.ready?h.ready(boot):boot(h?.data)}
 
-/* ---- welcome dog: switch picture after 3 seconds ---- */
-setTimeout(()=>{const g=$('glad');g.classList.add('swap');const [a,b]=g.querySelectorAll('img');a.setAttribute('aria-hidden','true');b.removeAttribute('aria-hidden')},3000);
+/* ---- hamburger menu ---- */
+function menu(open){$('menu').hidden=!open;$('hamb').setAttribute('aria-expanded',open)}
+$('hamb').addEventListener('click',()=>{const open=$('menu').hidden;menu(open);if(open)$('menu').querySelector('a').focus()});
+$('menu').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+document.addEventListener('click',e=>{if(!$('menu').hidden&&!e.target.closest('nav.top'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){menu(false);$('hamb').focus()}});
 
 /* ---- views ---- */
 function route(){
@@ -747,10 +773,22 @@ function route(){
  for(const id of VIEWS){
   $(id).hidden=id!==v;
   $('n-'+id).toggleAttribute('aria-current',id===v);
-  if(id===v)$('n-'+id).setAttribute('aria-current','page');
+  if(id===v){$('n-'+id).setAttribute('aria-current','page');$('cur').textContent='· '+$('n-'+id).textContent}
  }
+ return v;
 }
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);
+
+/* ---- welcome dog popup on the first page: first picture, the second after 2 s, then it goes away ---- */
+if(route()==='conjugate'){
+ const p=$('intro'),g=$('glad'),[a,b]=g.querySelectorAll('img'),T=[];
+ const close=()=>{T.forEach(clearTimeout);p.classList.add('out');setTimeout(()=>p.hidden=true,600)};
+ p.hidden=false;
+ T.push(setTimeout(()=>{g.classList.add('swap');a.setAttribute('aria-hidden','true');b.removeAttribute('aria-hidden')},2000));
+ T.push(setTimeout(close,4500));
+ p.addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden)close()});
+}
 
 // installable app: the service worker caches the app so it opens offline
 if(APP&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
