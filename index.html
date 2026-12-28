@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrainVerbs</title>
-<meta name="claude:search" content="A Spanish verb trainer with six pages: a conjugator for verbs typed in Swedish or English, a sentence translator into Spanish, a conjugation quiz with easy multiple choice with four options or hard typed answers, the rules for regular -ar, -er and -ir verbs with a practice box, and a list of common irregular verbs showing present, imperfect and future forms, and an Explain page that answers Spanish grammar questions. Red and yellow pages with tense tables. Works like a conjugation dictionary and grammar reference.">
+<meta name="claude:search" content="A Spanish verb trainer with seven pages: a conjugator for verbs typed in Swedish or English, a sentence translator, a conjugation quiz with multiple choice or typed answers, rules for regular -ar, -er and -ir verbs, common irregular verbs in present, imperfect and future, Spanish numbers 1 to 25, the tens, mil and un millón with a hide-and-reveal practice, and an Explain page for grammar questions. Red and yellow pages with tense tables.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c60b1e">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -100,6 +100,19 @@ td b.irr{background:var(--yel);color:#1c0d10;border-radius:6px;padding:0 5px}
 .answer ul{margin:0 0 12px;padding-left:22px}
 .answer strong{color:var(--hl)}
 .copy{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.num{background:var(--soft);border:0;border-radius:16px;padding:14px 16px;text-align:left;color:var(--ink);font:inherit;cursor:default}
+.num b{display:block;font:800 28px/1.1 Rubik,sans-serif;color:var(--hl)}
+.num i{display:block;font-style:normal;font-weight:600;font-size:15px;margin-top:6px;border-radius:6px}
+.num.wide{grid-column:span 2}
+.nums+.hint{margin-bottom:8px}
+#nout .sub:first-child{margin-top:0}
+.practice .num{cursor:pointer}
+.practice .num:not(.shown) i{color:transparent;background:var(--line)}
+.practice .num:hover{outline:2px solid var(--hl)}
+.num:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+@media(max-width:340px){.num.wide{grid-column:auto}}
 /* training */
 .setup{display:grid;grid-template-columns:minmax(0,2fr) auto minmax(0,1fr) auto;gap:14px;align-items:end;max-width:none}
 @media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.setup .fld:first-child,.setup .go{grid-column:1/-1}}
@@ -186,6 +199,7 @@ select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
  <a href="#training" id="n-training">Training</a>
  <a href="#regular-verbs" id="n-regular-verbs">Regular verbs</a>
  <a href="#irregular-verbs" id="n-irregular-verbs">Irregular verbs</a>
+ <a href="#numbers" id="n-numbers">Numbers</a>
  <a href="#explain" id="n-explain">Explain</a>
 </div></nav>
 
@@ -301,6 +315,19 @@ select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </header>
 <main class="band">
  <div class="wrap" id="iout"></div>
+</main>
+</div>
+
+<div id="numbers" class="view" hidden>
+<header class="band">
+ <div class="wrap">
+  <h1>Numbers<span>Count in Spanish</span></h1>
+  <p class="lead">Learn 1 to 25, the tens up to 100, and one thousand and one million. To practise, hide the words and tap a number to check the answer.</p>
+  <button type="button" class="go" id="nprac" aria-pressed="false">Practise: hide the words</button>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap" id="nout"></div>
 </main>
 </div>
 
@@ -759,6 +786,30 @@ $('gq').addEventListener('click',e=>{
 function save(){window.claude?.hot?.snapshot?.(()=>({T,verb:$('gverb').value}))}
 {const h=window.claude?.hot,boot=d=>{if(d?.verb)$('gverb').value=d.verb;if(d?.T?.qs){T=d.T;renderQ()}};h?.ready?h.ready(boot):boot(h?.data)}
 
+/* ---- numbers ---- */
+{
+ const W=['uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco'];
+ const TENS=[[10,'diez'],[20,'veinte'],[30,'treinta'],[40,'cuarenta'],[50,'cincuenta'],[60,'sesenta'],[70,'setenta'],[80,'ochenta'],[90,'noventa'],[100,'cien']];
+ const BIG=[[1000,'mil'],[1000000,'un millón']];
+ const fmt=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
+ const cards=(list,wide)=>`<div class="nums">${list.map(([n,w])=>`<button type="button" class="num${wide?' wide':''}"><b>${fmt(n)}</b><i>${w}</i></button>`).join('')}</div>`;
+ $('nout').innerHTML=
+  `<h2 class="sub">1 to 25</h2>${cards(W.map((w,i)=>[i+1,w]))}
+  <p class="hint">16 to 29 are written as one word: dieciséis, veintidós. Note the accents on dieciséis, veintidós and veintitrés.</p>
+  <h2 class="sub">The tens up to 100</h2>${cards(TENS)}
+  <p class="hint">From 31 the numbers are three words: treinta y uno, cuarenta y cinco. 100 on its own is cien; before another number it becomes ciento: ciento uno.</p>
+  <h2 class="sub">One thousand and one million</h2>${cards(BIG,true)}
+  <p class="hint">Say mil, not un mil: dos mil, diez mil. A million takes un: un millón, and dos millones.</p>`;
+ $('nprac').addEventListener('click',()=>{
+  const on=!$('nout').classList.contains('practice');
+  $('nout').classList.toggle('practice',on);
+  $('nprac').setAttribute('aria-pressed',on);
+  $('nprac').textContent=on?'Show all the words':'Practise: hide the words';
+  $('nout').querySelectorAll('.num').forEach(c=>c.classList.remove('shown'));
+ });
+ $('nout').addEventListener('click',e=>{const c=e.target.closest('.num');if(c&&$('nout').classList.contains('practice'))c.classList.toggle('shown')});
+}
+
 /* ---- hamburger menu ---- */
 function menu(open){$('menu').hidden=!open;$('hamb').setAttribute('aria-expanded',open)}
 $('hamb').addEventListener('click',()=>{const open=$('menu').hidden;menu(open);if(open)$('menu').querySelector('a').focus()});
@@ -768,7 +819,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){
 
 /* ---- views ---- */
 function route(){
- const VIEWS=['conjugate','translate-sentence','training','regular-verbs','irregular-verbs','explain'];
+ const VIEWS=['conjugate','translate-sentence','training','regular-verbs','irregular-verbs','numbers','explain'];
  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'conjugate';
  for(const id of VIEWS){
   $(id).hidden=id!==v;
