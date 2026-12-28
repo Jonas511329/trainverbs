@@ -101,10 +101,14 @@ td b.irr{background:var(--yel);color:#1c0d10;border-radius:6px;padding:0 5px}
 .answer strong{color:var(--hl)}
 .copy{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
 /* numbers */
-.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-.num{background:var(--soft);border:0;border-radius:16px;padding:14px 16px;text-align:left;color:var(--ink);font:inherit;cursor:default}
-.num b{display:block;font:800 28px/1.1 Rubik,sans-serif;color:var(--hl)}
-.num i{display:block;font-style:normal;font-weight:600;font-size:15px;margin-top:6px;border-radius:6px}
+.nhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 32px}
+.nhead .lead{margin-bottom:8px}
+.nhead .go{flex:none}
+@media(max-width:600px){.nhead .go{margin-top:8px}}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.num{background:var(--soft);border:0;border-radius:14px;padding:10px 14px;text-align:left;color:var(--ink);font:inherit;cursor:default}
+.num b{display:block;font:800 20px/1.1 Rubik,sans-serif;color:var(--hl)}
+.num i{display:block;font-style:normal;font-weight:600;font-size:14px;margin-top:4px;border-radius:6px}
 .num.wide{grid-column:span 2}
 .nums+.hint{margin-bottom:8px}
 #nout .sub:first-child{margin-top:0}
@@ -320,9 +324,11 @@ select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 
 <div id="numbers" class="view" hidden>
 <header class="band">
- <div class="wrap">
+ <div class="wrap nhead">
+  <div>
   <h1>Numbers<span>Count in Spanish</span></h1>
   <p class="lead">Learn 1 to 25, the tens up to 100, and one thousand and one million. To practise, hide the words and tap a number to check the answer.</p>
+  </div>
   <button type="button" class="go" id="nprac" aria-pressed="false">Practise: hide the words</button>
  </div>
 </header>
