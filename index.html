@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrainVerbs</title>
-<meta name="claude:search" content="A Spanish verb trainer with eight pages: a conjugator for verbs typed in Swedish or English, a sentence translator, a conjugation quiz with multiple choice or typed answers, rules for regular -ar, -er and -ir verbs, common irregular verbs in present, imperfect and future, Spanish numbers 1 to 25, the tens, mil and un millón with a hide-and-reveal practice, a Dates page for saying today's date with weekdays and months, and an Explain page for grammar questions. Red and yellow pages with tense tables.">
+<meta name="claude:search" content="A Spanish verb trainer with eight pages: a conjugator for verbs typed in Swedish or English, a sentence translator, a conjugation quiz with multiple choice or typed answers, rules for regular -ar, -er and -ir verbs, common irregular verbs in present, imperfect and future, Spanish numbers 1 to 25, the tens, mil and un millón with a hide-and-reveal practice, a Dates page for saying today's date, with weekdays, months and a weekday quiz, and an Explain page for grammar questions. Red and yellow pages with tense tables.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c60b1e">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -127,6 +127,11 @@ td b.irr{background:var(--yel);color:#1c0d10;border-radius:6px;padding:0 5px}
 .dcard input{width:100%;flex:none;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 #dans.ok{border-color:#138a48}#dans.bad{border-color:#c0001a}
 .dcard .row{margin-top:4px}
+.wlead{margin:0 0 4px;max-width:52em}
+.wgo{background:var(--red);color:#fff}
+#wq{margin-top:18px}
+#wans{border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px Rubik,sans-serif}
+#wans.ok{background:#138a48;border-color:#138a48;color:#fff}#wans.bad{background:#c0001a;border-color:#c0001a;color:#fff}
 #dweek .nums,#dmonths .nums{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .des small{display:block;font:600 14px Inter,sans-serif;color:var(--mut);margin-top:6px}
 /* training */
@@ -374,6 +379,10 @@ select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <p class="hint">Pattern: <b lang="es">Hoy es</b> + weekday + day + <b lang="es">de</b> + month + <b lang="es">de</b> + year. Weekdays and months are written with a small letter. The day and the year are said as ordinary numbers, and the 1st is <b lang="es">uno</b> (in Latin America often <b lang="es">primero</b>). In Spain the date is written day/month/year.</p>
   <h2 class="sub">Days of the week</h2>
   <div id="dweek"></div>
+  <h2 class="sub">Train the weekdays</h2>
+  <p class="wlead">10 questions. Easy: pick the right word from four choices, from English to Spanish or back. Hard: write the Spanish weekday yourself.</p>
+  <div class="row" id="wstart"><button type="button" class="go wgo" data-lvl="easy">Start easy</button><button type="button" class="ghost" data-lvl="hard">Start hard</button></div>
+  <div id="wq"></div>
   <h2 class="sub">Months</h2>
   <div id="dmonths"></div>
   <p class="hint">Years are said like any other number: 2026 is <b lang="es">dos mil veintiséis</b>, 1999 is <b lang="es">mil novecientos noventa y nueve</b>.</p>
@@ -933,6 +942,68 @@ if('speechSynthesis' in window){
  $('dweek').innerHTML=cards(order.map(i=>DAYS[i]),order.map(i=>DAYS_EN[i]));
  $('dmonths').innerHTML=cards(MONTHS,MONTHS_EN);
 }
+
+/* ---- weekday training ---- */
+// W: {lvl, qs:[{d, rev}], i, score, streak, ans:{given,ok,accent}|null, opts}
+// rev (easy only): the prompt is Spanish and the choices English
+let W=null;
+const WN=10;
+function wBuild(lvl){
+ const qs=[];let last=-1;
+ while(qs.length<WN){const d=Math.floor(Math.random()*7);if(d===last)continue;last=d;qs.push({d,rev:lvl==='easy'&&Math.random()<.5})}
+ W={lvl,qs,i:0,score:0,streak:0,ans:null,opts:[]};wOpts();
+}
+function wOpts(){
+ if(W.lvl!=='easy'||W.i>=W.qs.length)return;
+ const q=W.qs[W.i],L=q.rev?DAYS_EN:DAYS,others=shuffle([0,1,2,3,4,5,6].filter(i=>i!==q.d)).slice(0,3);
+ W.opts=shuffle([q.d,...others]).map(i=>L[i]);
+}
+function wRender(){
+ if(!W)return $('wq').innerHTML='';
+ if(W.i>=W.qs.length){
+  const n=W.score,N=W.qs.length;
+  $('wq').innerHTML=`<div class="qcard"><p class="qmeta">Result · Weekdays · ${W.lvl==='easy'?'Easy':'Hard'}</p>
+   <div class="big">${n} of ${N}</div><p>${n===N?'Perfect! ¡Muy bien!':n>=N*.7?'Good work. Train once more to get them all.':'Keep practising. Look at the cards above and try again.'}</p>
+   <div class="row"><button type="button" class="go" id="wagain">Train again</button></div></div>`;
+  return $('wagain').focus({preventScroll:true});
+ }
+ const q=W.qs[W.i],a=W.ans,ans=q.rev?DAYS_EN[q.d]:DAYS[q.d],prompt=q.rev?DAYS[q.d]:DAYS_EN[q.d];
+ const nb=a?`<button type="button" class="go qnext" id="wnext">${W.i+1<W.qs.length?'Next':'See result'}</button>`:'';
+ const body=W.lvl==='easy'
+  ?`<div class="opts">${W.opts.map((o,i)=>{let c='';if(a){if(o===ans)c=' ok';else if(o===a.given)c=' bad'}return `<button type="button" class="opt${c}" data-o="${i}"${q.rev?'':' lang="es"'} ${a?'disabled':''}>${esc(o)}</button>`}).join('')}${nb}</div>`
+  :`<form id="wa"><input id="wans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es" placeholder="Write the weekday in Spanish" aria-label="The weekday in Spanish" class="${a?(a.ok?'ok':'bad'):''}" value="${a?esc(a.given):''}" ${a?'readonly':''}>
+   ${a?nb:'<button class="go">Check</button>'}</form>`;
+ const msg=a?(a.ok?`<p class="msg ok"><b>Correct!</b>${a.accent?` Remember the accent: <b>${esc(ans)}</b>.`:''}</p>`:`<p class="msg bad"><b>Not quite.</b> ${esc(prompt)} is <b>${esc(ans)}</b>.</p>`):'';
+ $('wq').innerHTML=`<div class="qcard"><div class="qmeta"><span>Question ${W.i+1} of ${W.qs.length}</span><span>Score ${W.score}</span></div>
+  <div class="bar"><i style="width:${(W.i+(a?1:0))/W.qs.length*100}%"></i></div>
+  <p class="qprompt"><b${q.rev?' lang="es"':''}>${esc(prompt)}</b></p>
+  <p class="qsub">${q.rev?'What is this day in English?':'What is this day in Spanish?'}</p>
+  ${body}${msg}</div>`;
+ const f=a?$('wnext'):W.lvl==='hard'?$('wans'):null;f?.focus({preventScroll:true});
+}
+function wAnswer(given){
+ const q=W.qs[W.i],ans=q.rev?DAYS_EN[q.d]:DAYS[q.d],g=given.trim();
+ const ok=plain(g.toLowerCase())===plain(ans.toLowerCase());
+ W.ans={given:g,ok,accent:ok&&g.toLowerCase()!==ans.toLowerCase()};
+ if(ok)W.score++;
+ W.streak=ok?W.streak+1:0;
+ wRender();
+ if(W.i===W.qs.length-1&&W.score===W.qs.length)dog(true);
+ else if(ok&&W.streak%5===0)dog(false);
+}
+function wNext(){W.i++;W.ans=null;wOpts();wRender()}
+$('wstart').addEventListener('click',e=>{const b=e.target.closest('[data-lvl]');if(!b)return;wBuild(b.dataset.lvl);wRender();$('wq').scrollIntoView({block:'nearest'})});
+$('wq').addEventListener('click',e=>{
+ const o=e.target.closest('.opt');if(o&&!W.ans)return wAnswer(W.opts[+o.dataset.o]);
+ if(e.target.closest('#wnext'))return wNext();
+ if(e.target.closest('#wagain')){wBuild(W.lvl);wRender()}
+});
+$('wq').addEventListener('submit',e=>{
+ e.preventDefault();if(!W)return;
+ if(W.ans)return wNext();
+ const v=$('wans').value;if(!v.trim())return $('wans').focus();
+ wAnswer(v);
+});
 
 /* ---- hamburger menu ---- */
 function menu(open){$('menu').hidden=!open;$('hamb').setAttribute('aria-expanded',open)}

@@ -1,6 +1,6 @@
 // Service worker: makes TrainVerbs installable and lets it open offline.
 // App files and fonts: cache first, refreshed in the background.
-const VERSION = 'trainverbs-v6';
+const VERSION = 'trainverbs-v7';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './glad-small.jpg', './glad2-small.jpg', './tusse-small.jpg', './happiertusse-small.jpg',
