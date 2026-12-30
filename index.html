@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrainVerbs</title>
-<meta name="claude:search" content="A Spanish verb trainer with seven pages: a conjugator for verbs typed in Swedish or English, a sentence translator, a conjugation quiz with multiple choice or typed answers, rules for regular -ar, -er and -ir verbs, common irregular verbs in present, imperfect and future, Spanish numbers 1 to 25, the tens, mil and un millón with a hide-and-reveal practice, and an Explain page for grammar questions. Red and yellow pages with tense tables.">
+<meta name="claude:search" content="A Spanish verb trainer with eight pages: a conjugator for verbs typed in Swedish or English, a sentence translator, a conjugation quiz with multiple choice or typed answers, rules for regular -ar, -er and -ir verbs, common irregular verbs in present, imperfect and future, Spanish numbers 1 to 25, the tens, mil and un millón with a hide-and-reveal practice, a Dates page for saying today's date with weekdays and months, and an Explain page for grammar questions. Red and yellow pages with tense tables.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c60b1e">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -117,6 +117,18 @@ td b.irr{background:var(--yel);color:#1c0d10;border-radius:6px;padding:0 5px}
 .practice .num:hover{outline:2px solid var(--hl)}
 .num:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 @media(max-width:340px){.num.wide{grid-column:auto}}
+/* dates */
+.dnum{font:800 clamp(34px,7vw,56px)/1 Rubik,sans-serif;color:var(--hl);margin:4px 0 6px;letter-spacing:.02em}
+.dparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0 0}
+.dparts div{background:var(--bg);border-radius:14px;padding:10px 14px}
+.dparts small{display:block;color:var(--mut);font-size:12px}
+.dparts b{font:700 17px Rubik,sans-serif}
+.dcard form{max-width:none}
+.dcard input{width:100%;flex:none;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#dans.ok{border-color:#138a48}#dans.bad{border-color:#c0001a}
+.dcard .row{margin-top:4px}
+#dweek .nums,#dmonths .nums{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.des small{display:block;font:600 14px Inter,sans-serif;color:var(--mut);margin-top:6px}
 /* training */
 .setup{display:grid;grid-template-columns:minmax(0,2fr) auto minmax(0,1fr) auto;gap:14px;align-items:end;max-width:none}
 @media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.setup .fld:first-child,.setup .go{grid-column:1/-1}}
@@ -204,6 +216,7 @@ select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
  <a href="#regular-verbs" id="n-regular-verbs">Regular verbs</a>
  <a href="#irregular-verbs" id="n-irregular-verbs">Irregular verbs</a>
  <a href="#numbers" id="n-numbers">Numbers</a>
+ <a href="#dates" id="n-dates">Dates</a>
  <a href="#explain" id="n-explain">Explain</a>
 </div></nav>
 
@@ -334,6 +347,37 @@ select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </header>
 <main class="band">
  <div class="wrap" id="nout"></div>
+</main>
+</div>
+
+<div id="dates" class="view" hidden>
+<header class="band">
+ <div class="wrap">
+  <h1>Dates<span>Say the date in Spanish</span></h1>
+  <p class="lead">Start with today. Look at the date in numbers, say it out loud in Spanish, then write it and press Check. Show answer gives the whole sentence, and Listen reads it aloud.</p>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap">
+  <div class="qcard dcard">
+   <p class="qmeta"><span>Today's date</span><span id="dsw"></span></p>
+   <div class="dnum" id="dnum"></div>
+   <p class="qsub">How do you say this date in Spanish? Start with <b lang="es">Hoy es …</b></p>
+   <form id="df" class="sf"><input id="dans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hoy es …" aria-label="Today's date in Spanish" lang="es">
+    <div class="row"><button class="go" id="dbtn">Check</button><button type="button" class="ghost" id="dshow" aria-expanded="false" aria-controls="dout">Show answer</button><button type="button" class="ghost" id="dsay" hidden>Listen</button></div></form>
+   <p class="msg" id="dmsg" role="status"></p>
+   <div id="dout" hidden>
+    <p class="es des" id="des" lang="es"></p>
+    <div class="dparts" id="dparts"></div>
+   </div>
+  </div>
+  <p class="hint">Pattern: <b lang="es">Hoy es</b> + weekday + day + <b lang="es">de</b> + month + <b lang="es">de</b> + year. Weekdays and months are written with a small letter. The day and the year are said as ordinary numbers, and the 1st is <b lang="es">uno</b> (in Latin America often <b lang="es">primero</b>). In Spain the date is written day/month/year.</p>
+  <h2 class="sub">Days of the week</h2>
+  <div id="dweek"></div>
+  <h2 class="sub">Months</h2>
+  <div id="dmonths"></div>
+  <p class="hint">Years are said like any other number: 2026 is <b lang="es">dos mil veintiséis</b>, 1999 is <b lang="es">mil novecientos noventa y nueve</b>.</p>
+ </div>
 </main>
 </div>
 
@@ -816,6 +860,80 @@ function save(){window.claude?.hot?.snapshot?.(()=>({T,verb:$('gverb').value}))}
  $('nout').addEventListener('click',e=>{const c=e.target.closest('.num');if(c&&$('nout').classList.contains('practice'))c.classList.toggle('shown')});
 }
 
+/* ---- dates ---- */
+const DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DAYS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+// Spanish number words, 0 to 9999
+function numEs(n){
+ const U=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+ const D=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+ const H=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+ const lt100=x=>x<30?U[x]:D[Math.floor(x/10)]+(x%10?' y '+U[x%10]:'');
+ const lt1000=x=>x===100?'cien':x<100?lt100(x):H[Math.floor(x/100)]+(x%100?' '+lt100(x%100):'');
+ if(n<1000)return lt1000(n);
+ const t=Math.floor(n/1000),r=n%1000;
+ return (t===1?'mil':lt1000(t)+' mil')+(r?' '+lt1000(r):'');
+}
+let DT=null;
+const pad2=n=>String(n).padStart(2,'0');
+const dnorm=s=>plain(s.toLowerCase()).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+function todayDate(){
+ const t=new Date(),wd=t.getDay(),d=t.getDate(),m=t.getMonth(),y=t.getFullYear();
+ return {wd,d,m,y,key:`${y}-${m}-${d}`,num:`${pad2(d)}/${pad2(m+1)}/${y}`,en:`${DAYS_EN[wd]} ${d} ${MONTHS_EN[m]} ${y}`,
+  said:`Hoy es ${DAYS[wd]}, ${numEs(d)} de ${MONTHS[m]} de ${numEs(y)}.`,
+  written:`Hoy es ${DAYS[wd]}, ${d} de ${MONTHS[m]} de ${y}.`};
+}
+// draws today's date; does nothing if it is already showing today (so a typed answer is kept)
+function renderDates(){
+ const t=todayDate();if(DT&&DT.key===t.key)return;DT=t;
+ $('dnum').textContent=t.num;$('dsw').textContent=t.en;
+ $('des').innerHTML=`${esc(t.said)}<small>Written: ${esc(t.written)}</small>`;
+ $('dparts').innerHTML=[['Weekday',DAYS[t.wd],DAYS_EN[t.wd]],['Day',numEs(t.d),String(t.d)],['Month',MONTHS[t.m],MONTHS_EN[t.m]],['Year',numEs(t.y),String(t.y)]]
+  .map(([k,es,en])=>`<div><small>${k} · ${esc(en)}</small><b lang="es">${esc(es)}</b></div>`).join('');
+ $('dans').value='';$('dans').className='';$('dmsg').textContent='';$('dmsg').className='msg';showDateAns(false);
+}
+function showDateAns(on){$('dout').hidden=!on;$('dshow').setAttribute('aria-expanded',on);$('dshow').textContent=on?'Hide answer':'Show answer'}
+function checkDate(){
+ renderDates();
+ const g=dnorm($('dans').value);if(!g)return $('dans').focus();
+ const t=DT,alt=a=>'(?:'+a.map(dnorm).join('|')+')';
+ const day=[String(t.d),numEs(t.d)].concat(t.d===1?['primero']:[]);
+ const re=new RegExp(`^(?:hoy es )?(?:(${alt([DAYS[t.wd]])}) )?(?:el )?${alt(day)} de ${alt([MONTHS[t.m]])}(?: (?:de|del) (${alt([String(t.y),numEs(t.y)])}))?$`);
+ const m=g.match(re),msg=$('dmsg'),words=g.split(' ');
+ if(m){
+  const more=[];
+  if(!g.startsWith('hoy es'))more.push('start with Hoy es');
+  if(!m[1])more.push('add the weekday');
+  if(!m[2])more.push('add the year');
+  msg.className='msg ok';msg.innerHTML=`<b>Correct!</b> ${more.length?'For the whole date, '+esc(more.join(', '))+'.':'¡Muy bien!'}`;
+  $('dans').className='ok';
+ }else{
+  const wd=DAYS.find((w,i)=>i!==t.wd&&words.includes(dnorm(w))),wm=MONTHS.find((w,i)=>i!==t.m&&words.includes(dnorm(w)));
+  msg.className='msg bad';
+  msg.innerHTML='<b>Not quite.</b> '+(wd?`Today is not ${esc(wd)}. `:'')+(wm?`The month is not ${esc(wm)}. `:'')+'Check the weekday, the day number, the month and the little word <b>de</b>, or press Show answer.';
+  $('dans').className='bad';
+ }
+}
+$('df').addEventListener('submit',e=>{e.preventDefault();checkDate()});
+$('dshow').addEventListener('click',()=>{renderDates();showDateAns($('dout').hidden)});
+if('speechSynthesis' in window){
+ $('dsay').hidden=false;
+ $('dsay').addEventListener('click',()=>{
+  renderDates();
+  const u=new SpeechSynthesisUtterance(DT.said),vs=speechSynthesis.getVoices();
+  u.lang='es-ES';u.rate=.9;u.voice=vs.find(x=>x.lang==='es-ES')||vs.find(x=>x.lang.startsWith('es'))||null;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+ });
+}
+{
+ const order=[1,2,3,4,5,6,0];
+ const cards=(es,en)=>`<div class="nums">${es.map((w,i)=>`<div class="num"><b lang="es">${w}</b><i>${en[i]}</i></div>`).join('')}</div>`;
+ $('dweek').innerHTML=cards(order.map(i=>DAYS[i]),order.map(i=>DAYS_EN[i]));
+ $('dmonths').innerHTML=cards(MONTHS,MONTHS_EN);
+}
+
 /* ---- hamburger menu ---- */
 function menu(open){$('menu').hidden=!open;$('hamb').setAttribute('aria-expanded',open)}
 $('hamb').addEventListener('click',()=>{const open=$('menu').hidden;menu(open);if(open)$('menu').querySelector('a').focus()});
@@ -825,13 +943,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){
 
 /* ---- views ---- */
 function route(){
- const VIEWS=['conjugate','translate-sentence','training','regular-verbs','irregular-verbs','numbers','explain'];
+ const VIEWS=['conjugate','translate-sentence','training','regular-verbs','irregular-verbs','numbers','dates','explain'];
  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'conjugate';
  for(const id of VIEWS){
   $(id).hidden=id!==v;
   $('n-'+id).toggleAttribute('aria-current',id===v);
   if(id===v){$('n-'+id).setAttribute('aria-current','page');$('cur').textContent='· '+$('n-'+id).textContent}
  }
+ if(v==='dates')renderDates();
  return v;
 }
 addEventListener('hashchange',route);
